@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>CamMind for Android: technical overview</title><link rel="stylesheet" href="style.css">
+<h1>CamMind for Android</h1>
+<p class="sub">Technical overview · version 1.1 · 30 December 2026 · Khurram Shahid, Witnex Labs</p>
+<p>CamMind lets a person tell a camera what to watch for in plain English, for example <em>"Alert me if anyone stays at the back door for 6 seconds"</em>. The app shows what it understood, watches the video, and sends one alert with a picture when the rule is met.</p>
+<p>The Android app does all of this on the phone. It works with the phone's own camera, with IP cameras on the same Wi-Fi, and with four recorded sample cameras. It uses no cloud service.</p>
+<div class="shots">
+<figure><img src="img/found.png"><figcaption>Cameras found on the Wi-Fi (simulated)</figcaption></figure>
+<figure><img src="img/understood.png"><figcaption>The rule, as CamMind understood it</figcaption></figure>
+<figure><img src="img/alert.png"><figcaption>An alert on a network camera (simulated)</figcaption></figure>
+<figure><img src="img/evidence.png"><figcaption>The evidence behind an alert</figcaption></figure></div>
+<h2>How it works</h2>
+<div class="flow"><div><b>1. Picture</b>Phone camera, IP camera or sample clip</div><i>→</i><div><b>2. Detect</b>A neural network finds people, vehicles, animals and objects</div><i>→</i><div><b>3. Track</b>The same object keeps one number from picture to picture</div><i>→</i><div><b>4. Decide</b>Fixed rules check area, count, time and hours</div><i>→</i><div><b>5. Alert</b>Notification, picture and reason</div></div>
+<p>Only step 2 uses AI. Steps 3 to 5 are ordinary code, so the same input always gives the same decision, and every alert can be explained.</p>
+<h3>What a rule can check</h3>
+<table><tr><th>Type</th><th>Example</th></tr>
+<tr><td>Presence</td><td>Alert me if anyone comes in</td></tr><tr><td>Staying (dwell)</td><td>Alert me if anyone stays at the door for 6 seconds</td></tr>
+<tr><td>Count</td><td>Alert me if more than 2 people are on the shop floor</td></tr><tr><td>Absence</td><td>Tell me if my laptop is gone for 5 seconds</td></tr>
+<tr><td>Line crossing</td><td>Tell security if anyone enters through the gate</td></tr></table>
+<p>Any rule can be limited to certain hours ("after 10 PM") and to an area the user marks on the picture. A sentence the app cannot check is refused with a suggestion, not guessed at.</p>
+<h2>Finding and connecting to IP cameras</h2>
+<ol><li><b>Ask.</b> The app sends an ONVIF discovery message (WS-Discovery, UDP 3702). Cameras that support ONVIF answer with their name and address.</li>
+<li><b>Check.</b> It then checks the 254 addresses around the phone for a camera stream: ports 554 and 8554 for RTSP, and 8080 and 81 for JPEG streams. This finds cameras that do not announce themselves.</li>
+<li><b>Connect.</b> The user enters the camera's login. For ONVIF cameras the app asks the camera for its stream address, and chooses the second profile when there is one, which is normally the lighter stream. For other RTSP cameras it tries the addresses common makers use.</li>
+<li><b>Stream.</b> RTSP video (over TCP) is decoded by AndroidX Media3, and about ten pictures a second go to the detector. If the connection drops, the app reconnects by itself.</li></ol>
+<h2>Security and privacy</h2>
+<ul><li>Detection runs on the phone. Pictures are not sent to any server.</li>
+<li>The app contacts only private network addresses, and refuses a public address typed by hand.</li>
+<li>It never guesses passwords. A rejected login is reported at once and not repeated at other addresses, so the camera account is not locked.</li>
+<li>ONVIF and RTSP Digest logins send a hash, not the password. Cameras that allow only Basic login receive it unencrypted on the local network. This is a limit of those cameras.</li>
+<li>Camera logins are stored in the app's private storage, and Android backup is turned off. They are not additionally encrypted.</li>
+<li>There is no face recognition. The app sees "a person", never who it is.</li></ul>
+<h2>Technology</h2>
+<table><tr><th>Part</th><th>Choice</th><th>Reason</th></tr>
+<tr><td>App</td><td>Flutter (Dart), with Kotlin for native parts</td><td>One clear codebase; native speed where needed</td></tr>
+<tr><td>Detector</td><td>D-FINE-S, Apache 2.0, 80 object types (COCO)</td><td>Accurate for its size, with a licence that allows commercial use</td></tr>
+<tr><td>AI runtime</td><td>ONNX Runtime 1.23</td><td>Runs the same model file as the PC version</td></tr>
+<tr><td>Streaming</td><td>AndroidX Media3 1.8 (RTSP), own reader for JPEG streams</td><td>Maintained by Google; uses the phone's video decoder</td></tr>
+<tr><td>Discovery</td><td>Own ONVIF client</td><td>Only five small messages are needed, so no large library</td></tr>
+<tr><td>Storage</td><td>One JSON file and one JPEG per alert</td><td>Simple, and stays on the phone. The latest 100 alerts are kept</td></tr></table>
+<h2>Testing</h2>
+<table><tr><th>Checked</th><th>How</th></tr>
+<tr><td>Rules and tracking</td><td>Automated tests with real detector output from four recorded clips</td></tr>
+<tr><td>Discovery, ONVIF, login, reconnecting</td><td>Automated tests over real network sockets against a simulated camera, including a wrong password and a wrong camera clock</td></tr>
+<tr><td>All screens</td><td>An automated walk through the app at three screen sizes, one with large text</td></tr>
+<tr><td>Detector speed</td><td>About 170 ms per picture on a laptop processor, at 416 × 416</td></tr>
+<tr><td>Not yet measured</td><td>Speed on phones, and video from real IP cameras of different makers</td></tr></table>
+<h2>Current limits</h2>
+<ul><li>A rule runs while its camera is open on screen, one camera at a time.</li><li>Rules are understood through word patterns in English. The PC version uses a language model and accepts freer wording.</li>
+<li>Checks that need judgement, such as "no helmet", run only in the PC version.</li><li>The phone and the camera must be on the same network, and the network must let devices see each other.</li></ul>
+<h2>Next steps</h2>
+<ol><li>Test with real cameras and record speed on common phones.</li><li>Keep watching in the background.</li><li>Watch several cameras together.</li><li>Accept rules in Urdu.</li></ol>
+<p style="margin-top:18px;color:#55637a;font-size:9pt">Requires Android 8 or newer. Sample clips: Intel IoT DevKit sample videos, CC BY 4.0. PC version and source: github.com/khurram-Shahid09/CamMind</p></html>

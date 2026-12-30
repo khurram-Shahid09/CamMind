@@ -1,0 +1,19 @@
+@page { size: A4; margin: 17mm 17mm 16mm }
+* { box-sizing: border-box }
+body { font: 10.4pt/1.5 Inter, "Segoe UI", sans-serif; color: #16202e; margin: 0 }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.5px }
+h2 { font-size: 15pt; margin: 22px 0 6px; break-after: avoid }
+h3 { font-size: 11.2pt; margin: 14px 0 3px; break-after: avoid }
+p { margin: 0 0 8px } ul, ol { margin: 0 0 8px; padding-left: 19px } li { margin-bottom: 3px }
+.sub { color: #55637a; font-size: 11.5pt; margin-bottom: 14px }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9.5pt }
+th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid #d8dfe8 }
+th { color: #55637a; font-weight: 600 } tr { break-inside: avoid }
+code { font: 9pt Consolas, monospace; background: #eef2f6; padding: 0 3px; border-radius: 3px }
+.flow { display: flex; gap: 5px; align-items: stretch; margin: 10px 0 14px; break-inside: avoid }
+.flow div { flex: 1; border: 1px solid #b9c6d6; border-radius: 6px; padding: 7px 8px; font-size: 8.8pt; line-height: 1.35 }
+.flow b { display: block; font-size: 9.6pt } .flow i { font-style: normal; align-self: center; color: #0274ad }
+.shots { display: flex; gap: 12px; margin: 10px 0 14px; break-inside: avoid }
+.shots figure { margin: 0; flex: 1 } .shots img { width: 100%; border-radius: 8px; display: block }
+figcaption { font-size: 8.8pt; color: #55637a; margin-top: 4px }
+.q { break-inside: avoid; margin-bottom: 10px } .q b { display: block }
